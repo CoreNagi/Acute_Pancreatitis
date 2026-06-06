@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>急性膵炎診療ガイドライン2021診断補助アプリ</title>
+    <style>
+        :root {
+            --primary-color: #00796B;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --accent-red: #d32f2f;
+            --accent-green: #2e7d32;
+            --border-radius: 10px;
+        }
+
+        body {
+            font-family: "Noto Sans JP", "Meiryo UI", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 18px 0;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 1.5px solid #e0e0e0;
+            padding: 14px;
+            text-align: left;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            padding: 20px;
+            margin-top: 5px;
+        }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin: 15px 0 2px 0;
+            color: #444;
+        }
+
+        .sub-criteria {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .sirs-detail {
+            font-size: 0.72rem;
+            color: #777;
+            display: block;
+            margin-top: 4px;
+            padding-left: 32px;
+            line-height: 1.3;
+        }
+
+        .check-item-container {
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .check-item input {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            accent-color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .check-item label {
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            border: 2px solid transparent;
+        }
+
+        .status-pos { background-color: #fff1f0; color: var(--accent-red); border-color: #ffa39e; }
+        .status-neg { background-color: #f6ffed; color: var(--accent-green); border-color: #b7eb8f; }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+
+        .matrix-table th, .matrix-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .matrix-table th { background-color: #f1f3f5; color: #444; }
+        .matrix-table th.header-main { color: var(--primary-color); font-weight: bold; }
+        
+        .highlight-cell {
+            background-color: #fffbe6 !important;
+            border: 2px solid #faad14 !important;
+            font-weight: bold;
+            color: var(--accent-red);
+        }
+
+        .flow-box {
+            background: #fdfdfd;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .flow-box ul {
+            margin: 5px 0 0 0;
+            padding-left: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<header>急性膵炎診療ガイドライン2021<br>診断補助アプリ</header>
+
+<div class="wrapper">
+    <div class="menu-container">
+        <div class="tab-btn active" onclick="switchTab('diag', this)">① 診断基準</div>
+        <div class="tab-btn" onclick="switchTab('severity', this)">② 重症度判定</div>
+        <div class="tab-btn" onclick="switchTab('flow', this)">③ 治療</div>
+        <div class="tab-btn" onclick="switchTab('gallstone', this)">④ 胆石性膵炎フロー</div>
+    </div>
+
+    <div class="content-card">
+        <!-- ① 診断基準 -->
+        <div id="diag" class="content-section active">
+            <h2>① 診断基準</h2>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="diag-c" onchange="calcAll()" id="d1"><label for="d1">上腹部に急性腹痛と圧痛がある</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="diag-c" onchange="calcAll()" id="d2"><label for="d2">血清・尿中膵酵素上昇 (基準値3倍以上)</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="diag-c" onchange="calcAll()" id="d3"><label for="d3">画像検査で膵炎の所見がある</label></div></div>
+            <div id="diagRes" class="result-box status-neg">判定：未充足</div>
+        </div>
+
+        <!-- ② 重症度判定 -->
+        <div id="severity" class="content-section">
+            <h2>② 重症度判定</h2>
+            
+            <h3>1. 予後因子</h3>
+            <span class="sub-criteria">※計3点以上で予後因子「重症」と判定されます</span>
+            
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p1"><label for="p1">BE ≦ -3.0 mEq/L または sBP ≦ 80 mmHg</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p2"><label for="p2">PaO2 ≦ 60 mmHg または 呼吸不全（要人工呼吸器管理）</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p3"><label for="p3">BUN ≧ 40 mg/dL または Cre ≧ 2.0 mg/dL または乏尿（1日尿量 ≦ 400mL）</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p4"><label for="p4">LDH ≧ 基準値上限の2倍</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p5"><label for="p5">血小板数 ≦ 10万 / μL</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p6"><label for="p6">総Ca値 ≦ 7.5 mg/dL</label></div></div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p7"><label for="p7">CRP ≧ 15 mg/dL</label></div></div>
+            <div class="check-item-container">
+                <div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p8"><label for="p8">SIRS項目数 ≧ 3</label></div>
+                <span class="sirs-detail">①体温 &lt; 36℃または &gt; 38℃ ②脈拍 &gt; 90回/分 ③呼吸数 &gt; 20回/分 または PaCO2 &lt; 32 Torr ④白血球数 &gt; 12,000/μLまたは &lt; 4,000/μLまたは幼若球 &gt; 10%</span>
+            </div>
+            <div class="check-item-container"><div class="check-item"><input type="checkbox" class="sev-c" onchange="calcAll()" id="p9"><label for="p9">年齢 ≧ 70歳</label></div></div>
+
+            <h3>2. 造影CT Grade判定</h3>
+            <span class="sub-criteria">※Score A ＋ Score B が計2点以上でCT Grade「重症」と判定されます</span>
+            
+            <label style="font-size:0.85rem; font-weight:bold; display:block; margin-bottom:5px;">炎症の膵外進展度 (Score A)</label>
+            <select id="ct_ext" onchange="calcAll()">
+                <option value="0">前腎傍腔 (0点)</option>
+                <option value="1">結腸間膜根部 (1点)</option>
+                <option value="2">腎下極以遠 (2点)</option>
+            </select>
+
+            <label style="font-size:0.85rem; font-weight:bold; display:block; margin-bottom:5px;">膵の造影不良域 (Score B)</label>
+            <select id="ct_en" onchange="calcAll()">
+                <option value="0">&lt; 1/3 (0点)</option>
+                <option value="1">1/3 ~ 1/2 (1点)</option>
+                <option value="2">1/2 &lt; (2点)</option>
+            </select>
+
+            <div id="sevRes" class="result-box status-neg">総合判定：軽症</div>
+
+            <h3 style="margin-top:25px;">重症要因別にみた致命率</h3>
+            <span class="sub-criteria">※現在の判定に該当するリスクセルが自動でハイライトされます</span>
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th colspan="2" rowspan="2" style="background:#fff;"></th>
+                        <th colspan="2" class="header-main">予後因子</th>
+                    </tr>
+                    <tr>
+                        <th>軽症<br><small>0〜2点</small></th>
+                        <th>重症<br><small>3点以上</small></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th rowspan="2" class="header-main" style="writing-mode: vertical-lr; text-orientation: mixed; width:20px;">造影CT Grade</th>
+                        <th>軽症<br><small>0〜1点</small></th>
+                        <td id="cell_nn">0.5%</td>
+                        <td id="cell_pn">10.6%</td>
+                    </tr>
+                    <tr>
+                        <th>重症<br><small>2点以上</small></th>
+                        <td id="cell_np">2.1%</td>
+                        <td id="cell_pp">19.1%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ③ 治療 -->
+        <div id="flow" class="content-section">
+            <h2>③ 治療</h2>
+            <div class="flow-box"><strong>1. 初期評価</strong> 診断基準を満たした段階で速やかに予後因子、造影CTによる重症度評価を行う。</div>
+            
+            <div class="flow-box" style="background-color: #f0f7f6;">
+                <strong>2. 輸液療法</strong>
+                <ul>
+                    <li>初期輸液は細胞外液（晶質液）</li>
+                    <li>初期4時間以内に1000 mL以上</li>
+                    <li>発症24時間以内の初期輸液速度目安：
+                        <br>・重症：200 mL/h
+                    </li>
+                    <li>過剰輸液の回避: 漫然とした大量輸液は組織浮腫や呼吸不全を悪化させため注意</li>
+                    <li>IAPガイドライン2025：
+                        <br>下記項目を指標に中等量輸液 1.5 mL/kg/h（受診時循環血液量減少や低血圧があれば追加投与）
+                        <br>・平均血圧 65 - 85 mmHg
+                        <br>・尿量 ≧ 0.5 mL/kg/h 
+                        <br>・BUN &lt; 20 mg/dL
+                        <br>・Ht ＜44%
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="flow-box"><strong>3. 疼痛管理</strong> 非オピオイド（アセトアミノフェン、NSAIDs、ペンタゾシン）、オピオイドの仕様を考慮。</div>
+
+            <div class="flow-box"><strong>4. 栄養療法</strong> 禁忌がない場合診断後48時間以内に経腸栄養を少量から開始。</div>
+        </div>
+
+        <!-- ④ 胆石性膵炎フロー -->
+        <div id="gallstone" class="content-section">
+            <h2>④ 胆石性膵炎フロー</h2>
+            <div class="flow-box"><strong>早期ERCP / EST</strong> 胆管炎合併もしくは胆汁うっ滞所見（黄疸や胆管拡張）を認め、総胆管内に胆石・胆泥を認める場合は、72時間以内にERCP / EST。</div>
+            <div class="flow-box"><strong>待機的ERCP</strong> 胆管炎や胆道閉塞がない結石は、膵炎治療後に待機的ERCP / EST。</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(id, btn) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        window.scrollTo({ top: document.querySelector('.content-card').offsetTop - 100, behavior: 'smooth' });
+    }
+
+    function calcAll() {
+        // 1. 診断判定
+        const diagCount = document.querySelectorAll('.diag-c:checked').length;
+        const diagRes = document.getElementById('diagRes');
+        diagRes.innerText = diagCount >= 2 ? "判定：急性膵炎（確定）" : "判定：未充足 (" + diagCount + "/3項目)";
+        diagRes.className = diagCount >= 2 ? "result-box status-pos" : "result-box status-neg";
+
+        // 2. 重症度判定
+        const pfCount = document.querySelectorAll('.sev-c:checked').length;
+        const ctExt = parseInt(document.getElementById('ct_ext').value);
+        const ctEn = parseInt(document.getElementById('ct_en').value);
+        const ctGradeTotal = ctExt + ctEn;
+        
+        const isPfSevere = pfCount >= 3;
+        const isCtSevere = ctGradeTotal >= 2;
+        
+        const sevRes = document.getElementById('sevRes');
+        if (isPfSevere || isCtSevere) {
+            sevRes.innerHTML = "総合判定：【重症】<br><small>予後因子:" + (isPfSevere ? "重症" : "軽症") + "(" + pfCount + "点) / CT Grade:" + (isCtSevere ? "重症" : "軽症") + "(" + ctGradeTotal + "点)</small>";
+            sevRes.className = "result-box status-pos";
+        } else {
+            sevRes.innerHTML = "総合判定：【軽症】<br><small>予後因子:軽症(" + pfCount + "点) / CT Grade:軽症(" + ctGradeTotal + "点)</small>";
+            sevRes.className = "result-box status-neg";
+        }
+
+        // 3. 致命率テーブルのリアルタイムセルハイライト
+        const cells = ['cell_nn', 'cell_pn', 'cell_np', 'cell_pp'];
+        cells.forEach(c => {
+            const el = document.getElementById(c);
+            if(el) el.classList.remove('highlight-cell');
+        });
+
+        if (!isCtSevere && !isPfSevere) document.getElementById('cell_nn').classList.add('highlight-cell');
+        if (!isCtSevere && isPfSevere) document.getElementById('cell_pn').classList.add('highlight-cell');
+        if (isCtSevere && !isPfSevere) document.getElementById('cell_np').classList.add('highlight-cell');
+        if (isCtSevere && isPfSevere) document.getElementById('cell_pp').classList.add('highlight-cell');
+    }
+
+    // 初回起動処理
+    calcAll();
+</script>
+
+</body>
+</html>
